@@ -45,6 +45,8 @@ jobs:
           package="dist/FiveGHz_${version}_iphoneos-arm64.deb"
           dpkg-deb -Zxz --root-owner-group --build stage "$package"
           dpkg-deb --contents "$package"
+          shasum -a 256 "$package" >> "$GITHUB_STEP_SUMMARY"
+          shasum -a 256 "$package"
       - uses: actions/upload-artifact@v4
         with:
           name: FiveGHz

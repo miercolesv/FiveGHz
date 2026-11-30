@@ -1,6 +1,6 @@
 Package: local.fiveghz
 Name: FiveGHz
-Version: 0.3.0
+Version: 0.3.0-1
 Architecture: iphoneos-arm64
 Description: Prefer 5 GHz and release persistent 2.4 GHz connections on iPhone XS.
 Maintainer: FiveGHz Project
