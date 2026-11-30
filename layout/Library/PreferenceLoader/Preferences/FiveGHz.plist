@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>entry</key>
+	<dict>
+		<key>cell</key>
+		<string>PSLinkCell</string>
+		<key>label</key>
+		<string>FiveGHz</string>
+	</dict>
+	<key>items</key>
+	<array>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>footerText</key>
+			<string>Requests 5 GHz after joining Wi-Fi. If the connection stays on 2.4 GHz for 8 seconds after detection, FiveGHz disconnects it. A 2.4 GHz-only network may repeatedly reconnect until you switch this off.</string>
+		</dict>
+		<dict>
+			<key>PostNotification</key>
+			<string>local.fiveghz.settings</string>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<false/>
+			<key>defaults</key>
+			<string>local.fiveghz</string>
+			<key>key</key>
+			<string>BandControlEnabled</string>
+			<key>label</key>
+			<string>Use 5 GHz only</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>footerText</key>
+			<string>Reopen this page to refresh. Requests counts disconnect calls since the monitor started.</string>
+			<key>label</key>
+			<string>Monitor</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSTitleValueCell</string>
+			<key>default</key>
+			<string>Waiting for monitor</string>
+			<key>defaults</key>
+			<string>local.fiveghz</string>
+			<key>key</key>
+			<string>MonitorState</string>
+			<key>label</key>
+			<string>Status</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSTitleValueCell</string>
+			<key>default</key>
+			<string>—</string>
+			<key>defaults</key>
+			<string>local.fiveghz</string>
+			<key>key</key>
+			<string>CheckedAt</string>
+			<key>label</key>
+			<string>Last check</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSTitleValueCell</string>
+			<key>default</key>
+			<string>0</string>
+			<key>defaults</key>
+			<string>local.fiveghz</string>
+			<key>key</key>
+			<string>DisconnectCount</string>
+			<key>label</key>
+			<string>Requests</string>
+		</dict>
+	</array>
+	<key>title</key>
+	<string>FiveGHz</string>
+</dict>
+</plist>
