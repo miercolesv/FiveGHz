@@ -38,8 +38,8 @@ jobs:
           xcrun --sdk iphoneos clang -target arm64-apple-ios15.0 "${flags[@]}" -F"$sdk/System/Library/PrivateFrameworks" -framework MobileWiFi Monitor.m -o "$monitor"
           ldid -S "$dylibs/FiveGHz.dylib"
           ldid -SMonitor.entitlements "$monitor"
-          lipo -verify_arch arm64e "$dylibs/FiveGHz.dylib"
-          lipo -verify_arch arm64 "$monitor"
+          lipo "$dylibs/FiveGHz.dylib" -verify_arch arm64e
+          lipo "$monitor" -verify_arch arm64
           version=$(awk '/^Version:/{print $2}' control)
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then test "$GITHUB_REF_NAME" = "v$version"; fi
           package="dist/FiveGHz_${version}_iphoneos-arm64.deb"
