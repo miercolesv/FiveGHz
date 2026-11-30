@@ -1,0 +1,69 @@
+name: Build FiveGHz
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: theos/sdks
+          ref: 0222fd5413cf4b9af096f37b4621afa2688572f7
+          path: sdk
+          sparse-checkout: iPhoneOS15.6.sdk
+      - name: Install packaging tools
+        run: brew install dpkg ldid
+      - name: Compile, sign and package
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk="$PWD/sdk/iPhoneOS15.6.sdk"
+          prefix=stage/var/jb
+          dylibs="$prefix/Library/MobileSubstrate/DynamicLibraries"
+          monitor="$prefix/usr/libexec/fiveghz-monitor"
+          mkdir -p "$dylibs" "$prefix/usr/libexec" stage/DEBIAN dist
+          cp -R layout/Library/. "$prefix/Library/"
+          cp control stage/DEBIAN/
+          cp FiveGHz.plist "$dylibs/"
+          flags=(-isysroot "$sdk" -fobjc-arc -fblocks -O2 -Wall -Werror -framework Foundation -framework CoreFoundation)
+          xcrun --sdk iphoneos clang -target arm64e-apple-ios15.0 "${flags[@]}" -dynamiclib -install_name @rpath/FiveGHz.dylib FiveGHz.m -o "$dylibs/FiveGHz.dylib"
+          xcrun --sdk iphoneos clang -target arm64-apple-ios15.0 "${flags[@]}" -F"$sdk/System/Library/PrivateFrameworks" -framework MobileWiFi Monitor.m -o "$monitor"
+          ldid -S "$dylibs/FiveGHz.dylib"
+          ldid -SMonitor.entitlements "$monitor"
+          lipo -verify_arch arm64e "$dylibs/FiveGHz.dylib"
+          lipo -verify_arch arm64 "$monitor"
+          version=$(awk '/^Version:/{print $2}' control)
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then test "$GITHUB_REF_NAME" = "v$version"; fi
+          package="dist/FiveGHz_${version}_iphoneos-arm64.deb"
+          dpkg-deb -Zxz --root-owner-group --build stage "$package"
+          dpkg-deb --contents "$package"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FiveGHz
+          path: dist/*.deb
+          if-no-files-found: error
+
+  release:
+    needs: package
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: FiveGHz
+          path: dist
+      - name: Publish package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.deb --repo "$GITHUB_REPOSITORY" --verify-tag --title "FiveGHz $GITHUB_REF_NAME" --notes "Rootless iOS 15 package built by GitHub Actions. Band switching on iPhone XS still needs device verification."
